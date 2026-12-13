@@ -51,6 +51,7 @@ import `in`.commandlinecoding.lipi.scan.Compression
 import `in`.commandlinecoding.lipi.scan.ExportFormat
 import `in`.commandlinecoding.lipi.ui.components.LipiIcon
 import `in`.commandlinecoding.lipi.ui.components.RoundIconButton
+import `in`.commandlinecoding.lipi.ui.components.TouchTarget
 import `in`.commandlinecoding.lipi.ui.components.SegmentedControl
 
 /** Where the folder picker for several JPEGs starts. Android does not let an app write into the top of the storage or into Downloads. */
@@ -215,13 +216,10 @@ private fun SummaryCard(state: ExportState, onRename: () -> Unit) {
             Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val renameLabel = stringResource(R.string.export_rename)
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .background(MaterialTheme.colorScheme.background, CircleShape)
-                .clickable(role = Role.Button, onClick = onRename)
-                .semantics { contentDescription = renameLabel },
-            contentAlignment = Alignment.Center,
-        ) { LipiIcon(R.drawable.ic_pen, MaterialTheme.colorScheme.onSurface, size = 16.dp) }
+        TouchTarget(renameLabel, onRename) {
+            Box(Modifier.size(36.dp).background(MaterialTheme.colorScheme.background, CircleShape), contentAlignment = Alignment.Center) {
+                LipiIcon(R.drawable.ic_pen, MaterialTheme.colorScheme.onSurface, size = 16.dp)
+            }
+        }
     }
 }

@@ -72,6 +72,7 @@ import `in`.commandlinecoding.lipi.scan.PageDetector
 import `in`.commandlinecoding.lipi.scan.ScanSession
 import `in`.commandlinecoding.lipi.ui.components.LightSystemBarIcons
 import `in`.commandlinecoding.lipi.ui.components.LipiIcon
+import `in`.commandlinecoding.lipi.ui.components.TouchTarget
 import `in`.commandlinecoding.lipi.ui.library.rememberThumbnail
 import `in`.commandlinecoding.lipi.ui.theme.CameraPalette
 import kotlinx.coroutines.Dispatchers
@@ -291,17 +292,12 @@ private fun PermissionState(
     }
 }
 
-/** The 44 dp translucent round button on the camera. */
+/** The 44 dp translucent round button on the camera, with a 48 dp touch target. */
 @Composable
 private fun CameraControl(icon: Int, description: String, onClick: () -> Unit, tint: Color = Color.White) {
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .background(CameraPalette.Control, CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) { LipiIcon(icon, tint) }
+    TouchTarget(description, onClick) {
+        Box(Modifier.size(44.dp).background(CameraPalette.Control, CircleShape), contentAlignment = Alignment.Center) { LipiIcon(icon, tint) }
+    }
 }
 
 /** The 76 dp white ring with a 58 dp disc inside. */
