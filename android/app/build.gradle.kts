@@ -45,8 +45,23 @@ android {
         }
     }
 
+    // The signing key is never in the repository. The release workflow restores it from repository secrets and passes
+    // these variables; without them (a local build) the release APK is left unsigned.
+    signingConfigs {
+        val keystore = System.getenv("LIPI_KEYSTORE")
+        if (!keystore.isNullOrEmpty() && file(keystore).exists()) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("LIPI_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("LIPI_KEY_ALIAS")
+                keyPassword = System.getenv("LIPI_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
