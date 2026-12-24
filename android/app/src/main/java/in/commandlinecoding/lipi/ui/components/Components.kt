@@ -7,7 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -175,8 +175,8 @@ private fun BottomTab(@DrawableRes icon: Int, label: String, selected: Boolean, 
     val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.clickable(role = Role.Tab, onClick = onClick).defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        modifier = Modifier.clickable(role = Role.Tab, onClick = onClick).sizeIn(minWidth = MinTouchTarget, minHeight = MinTouchTarget),
     ) {
         LipiIcon(icon, color, size = 24.dp)
         Text(
