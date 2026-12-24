@@ -10,6 +10,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,8 +63,14 @@ import `in`.commandlinecoding.lipi.scan.signed
 import `in`.commandlinecoding.lipi.ui.components.LipiIcon
 import `in`.commandlinecoding.lipi.ui.components.RoundIconButton
 import `in`.commandlinecoding.lipi.ui.theme.LocalLipiColors
+import androidx.compose.ui.unit.Dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+/** Share of the scrolling area the preview takes, and its limits: the design's 344 dp is the largest. */
+private const val PREVIEW_SHARE = 0.45f
+private val PREVIEW_MIN = 200.dp
+private val PREVIEW_MAX = 344.dp
 
 /** Look and feel of one page: the cleaned-up preview, the filter row and the brightness and contrast sliders. */
 @Composable
@@ -73,29 +82,35 @@ fun EnhanceScreen(viewModel: EnhanceViewModel, onBack: () -> Unit, onDone: () ->
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar(state.pageIndex, state.pageCount, onBack = onBack, onDone = onDone)
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
-        ) {
-            PreviewCard(
-                shown = if (comparing) state.original else state.preview,
-                comparing = comparing,
-                filter = state.edit.filter,
-                loading = state.loading,
-                failed = state.failed,
-                onCompare = { comparing = it },
-                onSwipe = { step -> if (step > 0) viewModel.showNext() else viewModel.showPrevious() },
-            )
-            Text(
-                stringResource(R.string.enhance_filters),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 10.dp),
-            )
-            FilterRow(selected = state.edit.filter, thumbnails = state.thumbnails, onSelect = viewModel::setFilter)
-            Spacer(Modifier.height(16.dp))
-            LabeledSlider(stringResource(R.string.enhance_brightness), state.edit.brightness, viewModel::setBrightness)
-            Spacer(Modifier.height(12.dp))
-            LabeledSlider(stringResource(R.string.enhance_contrast), state.edit.contrast, viewModel::setContrast)
+        // The middle part scrolls. The preview takes the share of it that leaves room for the filters and both sliders at the
+        // default text size (a 344 dp preview pushed the Contrast slider under the tool bar); with large text it scrolls.
+        BoxWithConstraints(modifier = Modifier.weight(1f)) {
+            val previewHeight = (maxHeight * PREVIEW_SHARE).coerceIn(PREVIEW_MIN, PREVIEW_MAX)
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
+            ) {
+                PreviewCard(
+                    height = previewHeight,
+                    shown = if (comparing) state.original else state.preview,
+                    comparing = comparing,
+                    filter = state.edit.filter,
+                    loading = state.loading,
+                    failed = state.failed,
+                    onCompare = { comparing = it },
+                    onSwipe = { step -> if (step > 0) viewModel.showNext() else viewModel.showPrevious() },
+                )
+                Text(
+                    stringResource(R.string.enhance_filters),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 10.dp),
+                )
+                FilterRow(selected = state.edit.filter, thumbnails = state.thumbnails, onSelect = viewModel::setFilter)
+                Spacer(Modifier.height(16.dp))
+                LabeledSlider(stringResource(R.string.enhance_brightness), state.edit.brightness, viewModel::setBrightness)
+                Spacer(Modifier.height(12.dp))
+                LabeledSlider(stringResource(R.string.enhance_contrast), state.edit.contrast, viewModel::setContrast)
+            }
         }
         ToolsBar(
             enabled = !state.loading && !state.failed,
@@ -126,7 +141,7 @@ private fun ToolsBar(enabled: Boolean, onRotate: () -> Unit, onCrop: () -> Unit,
 @Composable
 private fun Tool(icon: Int, label: String, enabled: Boolean, onClick: () -> Unit) {
     Column(
-        modifier = Modifier.width(64.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        modifier = Modifier.widthIn(min = 64.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -141,25 +156,26 @@ private fun Tool(icon: Int, label: String, enabled: Boolean, onClick: () -> Unit
 
 @Composable
 private fun TopBar(pageIndex: Int, pageCount: Int, onBack: () -> Unit, onDone: () -> Unit) {
-    Box(modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp).height(40.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 4.dp).heightIn(min = 48.dp)) {
         RoundIconButton(R.drawable.ic_chevron_left, stringResource(R.string.back), onBack, Modifier.align(Alignment.CenterStart))
-        Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.enhance_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Column(modifier = Modifier.align(Alignment.Center).padding(horizontal = 84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.enhance_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
             if (pageCount > 0) {
                 Text(
                     stringResource(R.string.page_of, pageIndex + 1, pageCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                 )
             }
         }
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .height(35.dp)
+                .heightIn(min = 35.dp)
                 .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
                 .clickable(role = Role.Button, onClick = onDone)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -177,6 +193,7 @@ private fun TopBar(pageIndex: Int, pageCount: Int, onBack: () -> Unit, onDone: (
  */
 @Composable
 private fun PreviewCard(
+    height: Dp,
     shown: Bitmap?,
     comparing: Boolean,
     filter: EnhanceFilter,
@@ -192,7 +209,7 @@ private fun PreviewCard(
         modifier = Modifier
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .fillMaxWidth()
-            .height(344.dp)
+            .height(height)
             .clip(shape)
             .background(MaterialTheme.colorScheme.outline)
             .pointerInput(Unit) {
