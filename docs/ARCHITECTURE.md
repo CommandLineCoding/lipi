@@ -94,6 +94,6 @@ Kotlin and Jetpack Compose with Material 3, themed from the design ([docs/DESIGN
 
 These shape the design, so they are worth knowing before you add a dependency:
 
-- **F-Droid first.** No proprietary dependencies (no ML Kit, Firebase or Play Services), reproducible builds, and fastlane-style store metadata in `metadata/`.
+- **F-Droid first.** No proprietary dependencies (no ML Kit, Firebase or Play Services), reproducible builds, and fastlane-style store metadata in `fastlane/metadata/android/`.
 - **MIT license.** No (A)GPL code can be bundled.
 - **Native libraries.** `arm64-v8a` first, and every `.so` must be 16 KB page-aligned.

@@ -1,0 +1,1 @@
+First release: scan pages with live edge detection, adjust and clean them up, and save or share them as PDF or JPG. Works fully offline, with no network permission.

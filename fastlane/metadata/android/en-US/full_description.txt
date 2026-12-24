@@ -1,0 +1,16 @@
+Lipi is a private, open-source document scanner. Point the camera at a page and Lipi finds its edges, flattens it, cleans it up, and saves it as a PDF or image.
+
+Everything happens on your phone. There is no account, no ads, no trackers, and the app has no network permission, so nothing can leave the device.
+
+What it does:
+- Live page outline from the camera, found by a small on-device model
+- Adjust the corners by hand, with a magnifier, or let Lipi place them
+- Filters (Original, Auto, B&W, Gray, Color), brightness and contrast, rotate and crop
+- Several pages in one document
+- Save as PDF or JPG to a place you choose, or share a PDF
+- A library of your scans: open, rename, export again and delete
+- Light and dark themes
+
+Planned: text recognition for Bengali, Hindi and English, searchable PDFs, and auto-capture.
+
+Lipi is free software under the MIT licence. The source code, models and training scripts are all public.
