@@ -33,6 +33,9 @@
     <string name="camera_torch_on">Turn the light on</string>
     <string name="camera_torch_off">Turn the light off</string>
     <string name="camera_capture">Take photo</string>
+    <string name="camera_auto_on">Auto-capture on</string>
+    <string name="camera_auto_off">Auto-capture off</string>
+    <string name="camera_hold_steady">Page detected · hold steady</string>
     <string name="camera_import">Choose photos</string>
     <string name="camera_review">Review pages</string>
     <string name="camera_review_count">Review %1$d captured</string>

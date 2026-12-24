@@ -53,6 +53,7 @@ object DarkPalette {
 object CameraPalette {
     val Background = Color(0xFF0B0D12)
     val Control = Color(0x24FFFFFF) // white at 14%
+    val Scrim = Color(0xB8000000)   // darker pill, for a switched-off control
     val ModeInactive = Color(0xFF9AA0AE)
     val Accent = Color(0xFF2DD4A0)
     val OnAccent = Color(0xFF04261B)

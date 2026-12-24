@@ -26,7 +26,18 @@ class AppPreferences(context: Context) {
         _theme.value = mode
     }
 
+    private val _autoCapture = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CAPTURE, true))
+
+    /** Whether the camera takes the photo by itself once the page has been held steady. On unless the user switches it off. */
+    val autoCapture: StateFlow<Boolean> = _autoCapture.asStateFlow()
+
+    fun setAutoCapture(on: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_CAPTURE, on).apply()
+        _autoCapture.value = on
+    }
+
     private companion object {
         const val KEY_THEME = "theme"
+        const val KEY_AUTO_CAPTURE = "auto_capture"
     }
 }
