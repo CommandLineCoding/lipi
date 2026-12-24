@@ -176,7 +176,7 @@ private fun BottomTab(@DrawableRes icon: Int, label: String, selected: Boolean, 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget).clickable(role = Role.Tab, onClick = onClick),
+        modifier = Modifier.clickable(role = Role.Tab, onClick = onClick).defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget),
     ) {
         LipiIcon(icon, color, size = 24.dp)
         Text(
