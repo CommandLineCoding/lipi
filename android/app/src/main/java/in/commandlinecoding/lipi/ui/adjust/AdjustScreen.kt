@@ -62,6 +62,8 @@ import `in`.commandlinecoding.lipi.scan.ScanSession
 import `in`.commandlinecoding.lipi.scan.differsFrom
 import `in`.commandlinecoding.lipi.ui.components.LightSystemBarIcons
 import `in`.commandlinecoding.lipi.ui.components.LipiIcon
+import `in`.commandlinecoding.lipi.ui.components.MinTouchTarget
+import `in`.commandlinecoding.lipi.ui.components.TouchTarget
 import `in`.commandlinecoding.lipi.ui.library.decodeUpright
 import `in`.commandlinecoding.lipi.ui.theme.CameraPalette
 import kotlinx.coroutines.Dispatchers
@@ -182,34 +184,32 @@ fun AdjustScreen(session: ScanSession, startPage: Int, single: Boolean, onBack: 
 
 @Composable
 private fun Header(autoActive: Boolean, onBack: () -> Unit, onAuto: () -> Unit) {
-    Box(modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).height(40.dp)) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .align(Alignment.CenterStart)
-                .background(CameraPalette.Control, CircleShape)
-                .clickable(role = Role.Button, onClick = onBack)
-                .semantics { contentDescription = "" },
-            contentAlignment = Alignment.Center,
-        ) { LipiIcon(R.drawable.ic_chevron_left, Color.White) }
+    Box(modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp).height(48.dp)) {
+        TouchTarget(stringResource(R.string.back), onBack, Modifier.align(Alignment.CenterStart)) {
+            Box(Modifier.size(40.dp).background(CameraPalette.Control, CircleShape), contentAlignment = Alignment.Center) { LipiIcon(R.drawable.ic_chevron_left, Color.White) }
+        }
         Text(
             stringResource(R.string.adjust_title),
             style = MaterialTheme.typography.titleMedium,
             color = Color.White,
             modifier = Modifier.align(Alignment.Center),
         )
-        Row(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .height(30.dp)
-                .background(if (autoActive) CameraPalette.Indigo else CameraPalette.Control, RoundedCornerShape(50))
-                .clickable(role = Role.Button, onClick = onAuto)
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        // The pill is drawn 30 dp tall; the 48 dp box around it is what reacts to touch.
+        Box(
+            modifier = Modifier.align(Alignment.CenterEnd).height(MinTouchTarget).clickable(role = Role.Button, onClick = onAuto),
+            contentAlignment = Alignment.Center,
         ) {
-            LipiIcon(R.drawable.ic_sparkle, Color.White, size = 14.dp)
-            Text(stringResource(R.string.adjust_auto), style = MaterialTheme.typography.labelMedium, color = Color.White, fontWeight = FontWeight.SemiBold)
+            Row(
+                modifier = Modifier
+                    .height(30.dp)
+                    .background(if (autoActive) CameraPalette.Indigo else CameraPalette.Control, RoundedCornerShape(50))
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                LipiIcon(R.drawable.ic_sparkle, Color.White, size = 14.dp)
+                Text(stringResource(R.string.adjust_auto), style = MaterialTheme.typography.labelMedium, color = Color.White, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

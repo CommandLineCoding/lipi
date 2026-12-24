@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,19 +43,35 @@ fun LipiIcon(@DrawableRes id: Int, tint: Color, modifier: Modifier = Modifier, s
     Icon(painter = painterResource(id), contentDescription = null, tint = tint, modifier = modifier.size(size))
 }
 
-/** The 40 dp round button in the screen header ("btn/sliders" in the design). */
+/** Smallest size Android accessibility guidance allows for something that can be tapped. */
+val MinTouchTarget = 48.dp
+
+/**
+ * A tappable area of at least 48 dp around content that may be drawn smaller: the circle keeps its design size
+ * and the space around it also reacts to touch.
+ */
 @Composable
-fun RoundIconButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun TouchTarget(description: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable () -> Unit) {
     Box(
         modifier = modifier
-            .size(40.dp)
-            .background(MaterialTheme.colorScheme.surface, CircleShape)
-            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .size(MinTouchTarget)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) {
-        LipiIcon(icon, MaterialTheme.colorScheme.onSurface)
+    ) { content() }
+}
+
+/** The 40 dp round button in the screen header ("btn/sliders" in the design), with a 48 dp touch target. */
+@Composable
+fun RoundIconButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    TouchTarget(description, onClick, modifier) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .background(MaterialTheme.colorScheme.surface, CircleShape)
+                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { LipiIcon(icon, MaterialTheme.colorScheme.onSurface) }
     }
 }
 
@@ -158,8 +175,8 @@ private fun BottomTab(@DrawableRes icon: Int, label: String, selected: Boolean, 
     val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.clickable(role = Role.Tab, onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        modifier = Modifier.clickable(role = Role.Tab, onClick = onClick).sizeIn(minWidth = MinTouchTarget, minHeight = MinTouchTarget),
     ) {
         LipiIcon(icon, color, size = 24.dp)
         Text(
