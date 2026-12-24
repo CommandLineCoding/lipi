@@ -26,7 +26,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           version=$(sed -n 's/^project(lipi VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
-          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+          # A pre-release tag such as v0.1.0-rc1 carries the version of the release it leads to.
+          if [ "v$version" != "${GITHUB_REF_NAME%%-*}" ]; then
             echo "::error::Tag ${GITHUB_REF_NAME} does not match version $version in CMakeLists.txt. Bump the version before tagging."
             exit 1
           fi
@@ -102,7 +103,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
-          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+          if [ "v$version" != "${GITHUB_REF_NAME%%-*}" ]; then
             echo "::error::Tag ${GITHUB_REF_NAME} does not match versionName $version in android/app/build.gradle.kts. Bump the version before tagging."
             exit 1
           fi
