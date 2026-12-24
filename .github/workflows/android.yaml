@@ -57,8 +57,21 @@ jobs:
       - name: Native libraries are 16 KB aligned
         run: python3 tools/check_alignment.py app/build/outputs/apk/debug/app-debug.apk
 
+      - name: List the dependencies
+        run: ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --console=plain > "$RUNNER_TEMP/dependencies.txt"
+
       - name: No proprietary or incompatible dependencies
-        run: ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --console=plain | python3 tools/check_dependencies.py
+        run: python3 tools/check_dependencies.py < "$RUNNER_TEMP/dependencies.txt"
+
+      - name: Licence report, no GPL or AGPL
+        run: python3 tools/licence_report.py --out "$RUNNER_TEMP/licences.txt" < "$RUNNER_TEMP/dependencies.txt"
+
+      - name: Keep the licence report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lipi-dependency-licences
+          path: ${{ runner.temp }}/licences.txt
+          if-no-files-found: error
 
       - name: Keep the debug APK
         uses: actions/upload-artifact@v4
