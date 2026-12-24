@@ -67,6 +67,21 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import `in`.commandlinecoding.lipi.R
 import `in`.commandlinecoding.lipi.scan.LiveDetector
+import android.os.SystemClock
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import `in`.commandlinecoding.lipi.LipiApplication
+import `in`.commandlinecoding.lipi.scan.AutoCaptureState
+import `in`.commandlinecoding.lipi.scan.AutoCaptureTracker
+import kotlinx.coroutines.delay
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.text.font.FontWeight
 import `in`.commandlinecoding.lipi.scan.LiveOutline
 import `in`.commandlinecoding.lipi.scan.PageDetector
 import `in`.commandlinecoding.lipi.scan.ScanSession
@@ -184,6 +199,14 @@ private fun CameraPreview(session: ScanSession, pageCount: Int, lastPage: String
     var capturing by remember { mutableStateOf(false) }
     var captureFailed by remember { mutableStateOf(false) }
 
+    val preferences = (context.applicationContext as LipiApplication).preferences
+    val autoCapture by preferences.autoCapture.collectAsState()
+    val tracker = remember { AutoCaptureTracker() }
+    var autoState by remember { mutableStateOf<AutoCaptureState>(AutoCaptureState.Searching) }
+    val haptics = LocalHapticFeedback.current
+    var flash by remember { mutableStateOf(false) }
+    val flashAlpha by animateFloatAsState(if (flash) 0.55f else 0f, tween(if (flash) 40 else 220), label = "flash", finishedListener = { flash = false })
+
     DisposableEffect(controller, lifecycleOwner) {
         controller.bindToLifecycle(lifecycleOwner)
         onDispose { controller.unbind() }
@@ -192,6 +215,8 @@ private fun CameraPreview(session: ScanSession, pageCount: Int, lastPage: String
     fun capture() {
         if (capturing) return
         capturing = true
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        flash = true
         val file = session.newRawFile()
         controller.takePicture(
             ImageCapture.OutputFileOptions.Builder(file).build(),
@@ -211,12 +236,28 @@ private fun CameraPreview(session: ScanSession, pageCount: Int, lastPage: String
         )
     }
 
+    // A steady page produces no new frames, so the clock drives the check, not the outline flow.
+    val latestOutline by rememberUpdatedState(outline)
+    LaunchedEffect(autoCapture) {
+        tracker.reset()
+        autoState = AutoCaptureState.Searching
+        if (!autoCapture) return@LaunchedEffect
+        while (true) {
+            val state = tracker.update(latestOutline?.quad, SystemClock.uptimeMillis(), blocked = capturing)
+            autoState = state
+            if (state == AutoCaptureState.Capture) capture()
+            delay(50)
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { PreviewView(it).apply { this.controller = controller; scaleType = PreviewView.ScaleType.FIT_CENTER } },
         )
         OutlineOverlay(outline)
+        // A brief white flash when the photo is taken.
+        Box(Modifier.fillMaxSize().alpha(flashAlpha).background(Color.White))
 
         Row(
             modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -224,11 +265,19 @@ private fun CameraPreview(session: ScanSession, pageCount: Int, lastPage: String
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CameraControl(R.drawable.ic_x, stringResource(R.string.close), onClose)
+            AutoCaptureToggle(autoCapture, onClick = { preferences.setAutoCapture(!autoCapture) })
             CameraControl(
                 icon = R.drawable.ic_zap,
                 description = stringResource(if (torchOn) R.string.camera_torch_off else R.string.camera_torch_on),
                 onClick = { torchOn = !torchOn; controller.enableTorch(torchOn) },
                 tint = if (torchOn) CameraPalette.FlashOn else Color.White,
+            )
+        }
+
+        if (autoCapture && autoState is AutoCaptureState.Holding && !capturing) {
+            StatusPill(
+                text = stringResource(R.string.camera_hold_steady),
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp),
             )
         }
 
@@ -297,6 +346,41 @@ private fun PermissionState(
 private fun CameraControl(icon: Int, description: String, onClick: () -> Unit, tint: Color = Color.White) {
     TouchTarget(description, onClick) {
         Box(Modifier.size(44.dp).background(CameraPalette.Control, CircleShape), contentAlignment = Alignment.Center) { LipiIcon(icon, tint) }
+    }
+}
+
+/** The pill at the top centre that switches auto-capture on and off; the whole 48 dp height reacts to touch. */
+@Composable
+private fun AutoCaptureToggle(on: Boolean, onClick: () -> Unit) {
+    val label = stringResource(if (on) R.string.camera_auto_on else R.string.camera_auto_off)
+    Box(
+        modifier = Modifier
+            .height(48.dp)
+            .clickable(role = Role.Switch, onClick = onClick)
+            .semantics { contentDescription = label; toggleableState = if (on) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off },
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier.height(30.dp).background(if (on) CameraPalette.Control else CameraPalette.Scrim, RoundedCornerShape(50)).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            LipiIcon(R.drawable.ic_scan, if (on) Color.White else Color.White.copy(alpha = 0.6f), size = 14.dp)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = if (on) Color.White else Color.White.copy(alpha = 0.6f), fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** The green pill under the top row: tells the user what the camera is waiting for. */
+@Composable
+private fun StatusPill(text: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.height(30.dp).background(CameraPalette.Accent, RoundedCornerShape(50)).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        LipiIcon(R.drawable.ic_check, CameraPalette.OnAccent, size = 14.dp)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = CameraPalette.OnAccent, fontWeight = FontWeight.SemiBold)
     }
 }
 
