@@ -1,0 +1,32 @@
+# Draft of the F-Droid build recipe (fdroiddata/metadata/in.commandlinecoding.lipi.yml) for #44.
+# Not submitted and not checked with `fdroid lint` / `fdroid build` yet: do that against the v0.1.0 tag, then open the
+# merge request to https://gitlab.com/fdroid/fdroiddata. Store text and screenshots come from fastlane/metadata/android.
+Categories:
+  - Graphics
+  - Writing
+License: MIT
+SourceCode: https://github.com/CommandLineCoding/lipi
+IssueTracker: https://github.com/CommandLineCoding/lipi/issues
+
+AutoName: Lipi
+
+RepoType: git
+Repo: https://github.com/CommandLineCoding/lipi.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: v0.1.0
+    subdir: android/app
+    submodules: true
+    gradle:
+      - yes
+    ndk: 28.2.13676358
+    sudo:
+      - apt-get update
+      - apt-get install -y cmake ninja-build
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1

@@ -85,7 +85,7 @@ The last three lines are the same checks CI runs: the app must not ask for any n
 | `android/` | The Kotlin + Compose app: screens, CameraX capture, Room database |
 | `ml/` | Training scripts and the evaluation harness |
 | `models/` | Model cards, dataset cards and checksums |
-| `metadata/` | Store listing text, screenshots and changelogs for F-Droid |
+| `fastlane/metadata/android/` | Store listing text, screenshots and changelogs for F-Droid |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the pieces fit together |
 | [docs/CORE_API.md](docs/CORE_API.md) | The C ABI contract of the core library |
 
