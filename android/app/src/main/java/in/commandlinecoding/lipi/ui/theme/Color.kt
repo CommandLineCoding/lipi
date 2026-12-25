@@ -58,5 +58,6 @@ object CameraPalette {
     val Accent = Color(0xFF2DD4A0)
     val OnAccent = Color(0xFF04261B)
     val FlashOn = Color(0xFFFFD54A)
+    val OnWarning = Color(0xFF2B2100) // text and icons on the yellow hint pill
     val Indigo = Color(0xFF3D5AFE) // handles, outline and the main button over the dark picture
 }

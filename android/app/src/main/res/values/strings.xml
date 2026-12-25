@@ -35,6 +35,9 @@
     <string name="camera_capture">Take photo</string>
     <string name="camera_auto_on">Auto-capture on</string>
     <string name="camera_auto_off">Auto-capture off</string>
+    <string name="camera_auto_paused">Auto-capture paused</string>
+    <string name="camera_hint_dark">Too dark · try the light</string>
+    <string name="camera_hint_blur">Hold still · image is blurry</string>
     <string name="camera_hold_steady">Page detected · hold steady</string>
     <string name="camera_import">Choose photos</string>
     <string name="camera_review">Review pages</string>

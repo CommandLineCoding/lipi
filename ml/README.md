@@ -134,3 +134,19 @@ LIPI_FONTS=/path/to/fonts pytest tests/test_ocr.py     # also tests the line ren
 Those numbers are real but they are not what a phone will get. The app reads one line at a time, and read alone the same model scored 1.3% (Bengali) and 1.7% (Hindi) on a sample of the same test words: the recurrent layer had learned to depend on the background padding that batching adds after each word. With 96 pixels of padding appended the error fell to 0.19% and 0.76%, so the model was fine only on padded input. The fix is to pass the real length of each line to the recurrent layer during training (packed sequences) so padding is ignored, and a test that a line reads the same alone and padded (`tests/test_ocr.py`). The v1 model was therefore not released. A second run with the fix (v2, small and medium) is training; its numbers will replace these, and `ocr.check_ncnn` reads words alone, so the reported figures will be the ones the app sees.
 
 Other findings from v1: 0.74% of long synthetic lines (8 characters or more) came back as a single character, which does not happen on real words; the ONNX export matches PyTorch to 4e-5, and the ncnn files read exactly the same text as PyTorch on 1,012 Bengali and 1,018 Hindi test words (the raw scores differ by up to 0.04 because of 16-bit weights).
+
+## Capture quality hints
+
+The camera warns about two things before a photo is taken ([#31](https://github.com/CommandLineCoding/lipi/issues/31)): **too dark** and **blurry**. Both are measured on the area around the page (or the middle of the frame when no page is found), averaged to a 160 x 160 grid so the numbers do not depend on the camera resolution or the size of the page:
+
+- **Brightness**: the mean grey value, 0 to 255.
+- **Sharpness**: the variance of the Laplacian. Crisp text and edges give a high value; blur flattens it. Blur is only judged when the picture is not dark (a dark picture has low contrast and would always look blurry) and when a page is in view.
+
+`tools/quality_thresholds.py` measures both on real phone photos from the corpus (117 labelled photos) and on copies darkened to half and a third, and blurred with a Gaussian of 1.5 and 3 pixels. The thresholds in the app are the ones in bold; the table is the share of each set that would be flagged.
+
+| Hint | Threshold | Real photos | Degraded copies |
+|---|---|---|---|
+| Too dark | brightness < **70** | 2.6% | half brightness 88%, a third 100% |
+| Blurry | Laplacian variance < **100** | 1.8% | blur 1.5 px 41%, blur 3 px 97% |
+
+**What this does and does not show.** The real photos are not labelled for quality, so a flagged real photo may genuinely be dark or soft; 2.6% and 1.8% are an upper bound on false alarms for this set. The degraded copies show that a clear fault is caught and a mild one often is not (a blur of 1.5 pixels is flagged 41% of the time on purpose: flagging more would also flag more good photos). A hint needs three measurements in a row to appear and three good ones to go, and the camera measures about seven times a second. The values have **not** been tuned on a phone camera yet (live frames have sensor noise and motion blur that the corpus does not); they are in `QualityThresholds` in one place.
