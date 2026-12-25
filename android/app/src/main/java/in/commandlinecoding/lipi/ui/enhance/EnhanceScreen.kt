@@ -295,7 +295,7 @@ private fun FilterRow(selected: EnhanceFilter, thumbnails: Map<EnhanceFilter, Bi
             val isSelected = filter == selected
             val shape = RoundedCornerShape(14.dp)
             Column(
-                modifier = Modifier.width(64.dp).clickable(role = Role.RadioButton) { onSelect(filter) },
+                modifier = Modifier.widthIn(min = 64.dp).clickable(role = Role.RadioButton) { onSelect(filter) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -318,6 +318,9 @@ private fun FilterRow(selected: EnhanceFilter, thumbnails: Map<EnhanceFilter, Bi
                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                     textAlign = TextAlign.Center,
+                    // One line: at large text sizes the column grows wider than the tile instead of breaking the word.
+                    maxLines = 1,
+                    softWrap = false,
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
