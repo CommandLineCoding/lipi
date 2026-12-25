@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import `in`.commandlinecoding.lipi.ui.components.LipiIcon
 import `in`.commandlinecoding.lipi.ui.components.RoundIconButton
 import `in`.commandlinecoding.lipi.ui.components.TouchTarget
 import `in`.commandlinecoding.lipi.ui.components.SegmentedControl
+import `in`.commandlinecoding.lipi.ui.components.TitleField
 
 /** Where the folder picker for several JPEGs starts. Android does not let an app write into the top of the storage or into Downloads. */
 private val DocumentsFolder: Uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
@@ -162,7 +162,7 @@ fun ExportScreen(viewModel: ExportViewModel, onBack: () -> Unit, onSaved: () -> 
         AlertDialog(
             onDismissRequest = { renaming = false },
             title = { Text(stringResource(R.string.export_rename)) },
-            text = { OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.export_title_label)) }, singleLine = true) },
+            text = { TitleField(value = text, onValueChange = { text = it }) },
             confirmButton = { TextButton(onClick = { viewModel.setTitle(text); renaming = false }) { Text(stringResource(R.string.ok)) } },
             dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.cancel)) } },
         )
