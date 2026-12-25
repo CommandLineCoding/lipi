@@ -36,6 +36,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -192,7 +194,11 @@ private fun Header(autoActive: Boolean, onBack: () -> Unit, onAuto: () -> Unit) 
             stringResource(R.string.adjust_title),
             style = MaterialTheme.typography.titleMedium,
             color = Color.White,
-            modifier = Modifier.align(Alignment.Center),
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            // Clear of the back button and the Auto pill, which grow at large text sizes.
+            modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 112.dp),
         )
         // The pill is drawn 30 dp tall; the 48 dp box around it is what reacts to touch.
         Box(
