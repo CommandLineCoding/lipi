@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -183,7 +184,7 @@ private fun ActionButton(icon: Int, label: String, danger: Boolean, enabled: Boo
     val colors = LocalLipiColors.current
     val tint = if (danger) colors.danger else MaterialTheme.colorScheme.onSurface
     Column(
-        modifier = Modifier.size(width = 76.dp, height = 78.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        modifier = Modifier.sizeIn(minWidth = 76.dp, minHeight = 78.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -194,7 +195,8 @@ private fun ActionButton(icon: Int, label: String, danger: Boolean, enabled: Boo
                 .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
             contentAlignment = Alignment.Center,
         ) { LipiIcon(icon, tint.copy(alpha = if (enabled) 1f else 0.4f), size = 22.dp) }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = if (danger) colors.danger else MaterialTheme.colorScheme.onSurfaceVariant)
+        // The box grows with the label at large text sizes instead of cutting it off.
+        Text(label, style = MaterialTheme.typography.labelSmall, color = if (danger) colors.danger else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
     }
 }
 

@@ -52,6 +52,12 @@ private val LightScheme = lightColorScheme(
     onSurfaceVariant = LightPalette.OnSurfaceVariant,
     outline = LightPalette.Outline,
     outlineVariant = LightPalette.Outline,
+    // Dialogs, sheets and menus use the surface containers; without these they take Material's default tinted greys.
+    surfaceContainerLowest = LightPalette.Surface,
+    surfaceContainerLow = LightPalette.Surface,
+    surfaceContainer = LightPalette.Surface,
+    surfaceContainerHigh = LightPalette.Surface,
+    surfaceContainerHighest = LightPalette.Surface,
 )
 
 private val DarkScheme = darkColorScheme(
@@ -65,6 +71,12 @@ private val DarkScheme = darkColorScheme(
     onSurfaceVariant = DarkPalette.OnSurfaceVariant,
     outline = DarkPalette.Outline,
     outlineVariant = DarkPalette.Outline,
+    // Dialogs, sheets and menus use the surface containers; without these they take Material's default tinted greys.
+    surfaceContainerLowest = DarkPalette.Surface,
+    surfaceContainerLow = DarkPalette.Surface,
+    surfaceContainer = DarkPalette.Surface,
+    surfaceContainerHigh = DarkPalette.Surface,
+    surfaceContainerHighest = DarkPalette.Surface,
 )
 
 private val LipiShapes = Shapes(

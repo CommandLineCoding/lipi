@@ -17,7 +17,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import `in`.commandlinecoding.lipi.scan.ExportFormat
 import `in`.commandlinecoding.lipi.ui.components.LipiIcon
 import `in`.commandlinecoding.lipi.ui.components.SegmentedControl
 import `in`.commandlinecoding.lipi.ui.theme.LocalLipiColors
+import `in`.commandlinecoding.lipi.ui.components.TitleField
 
 /** Opens the system share sheet for the PDF at [uri]. The other app gets read access to that one file only. */
 fun shareDocument(context: Context, uri: Uri, title: String) {
@@ -111,7 +111,7 @@ fun RenameDocumentDialog(initial: String, onConfirm: (String) -> Unit, onDismiss
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.document_rename)) },
-        text = { OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.export_title_label)) }, singleLine = true) },
+        text = { TitleField(value = text, onValueChange = { text = it }) },
         confirmButton = { TextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
