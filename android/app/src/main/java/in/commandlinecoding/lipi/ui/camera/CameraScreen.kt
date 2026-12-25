@@ -211,29 +211,44 @@ private fun CameraPreview(session: ScanSession, pageCount: Int, lastPage: String
         controller.bindToLifecycle(lifecycleOwner)
         onDispose { controller.unbind() }
     }
+    // CameraX throws if a photo is taken before it has started, so the shutter waits for it. A quick tap on the shutter
+    // right after the camera opens used to close the app.
+    var cameraReady by remember { mutableStateOf(false) }
+    DisposableEffect(controller) {
+        val init = controller.initializationFuture
+        init.addListener({ cameraReady = runCatching { init.get() }.isSuccess }, ContextCompat.getMainExecutor(context))
+        onDispose { }
+    }
 
     fun capture() {
-        if (capturing) return
+        if (capturing || !cameraReady) return
         capturing = true
+        val file = session.newRawFile()
+        try {
+            controller.takePicture(
+                ImageCapture.OutputFileOptions.Builder(file).build(),
+                ContextCompat.getMainExecutor(context),
+                object : ImageCapture.OnImageSavedCallback {
+                    override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                        session.add(file)
+                        capturing = false
+                    }
+
+                    override fun onError(exception: ImageCaptureException) {
+                        file.delete()
+                        capturing = false
+                        captureFailed = true
+                    }
+                },
+            )
+        } catch (e: IllegalStateException) {
+            // Not started or already shutting down: nothing was taken, the shutter can be pressed again.
+            file.delete()
+            capturing = false
+            return
+        }
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         flash = true
-        val file = session.newRawFile()
-        controller.takePicture(
-            ImageCapture.OutputFileOptions.Builder(file).build(),
-            ContextCompat.getMainExecutor(context),
-            object : ImageCapture.OnImageSavedCallback {
-                override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    session.add(file)
-                    capturing = false
-                }
-
-                override fun onError(exception: ImageCaptureException) {
-                    file.delete()
-                    capturing = false
-                    captureFailed = true
-                }
-            },
-        )
     }
 
     // A steady page produces no new frames, so the clock drives the check, not the outline flow.
@@ -287,7 +302,7 @@ private fun CameraPreview(session: ScanSession, pageCount: Int, lastPage: String
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GalleryButton(lastPage, stringResource(R.string.camera_import), onPick)
-            Shutter(enabled = !capturing, description = stringResource(R.string.camera_capture), onClick = ::capture)
+            Shutter(enabled = cameraReady && !capturing, description = stringResource(R.string.camera_capture), onClick = ::capture)
             PagesButton(pageCount, stringResource(R.string.camera_review), onReview)
         }
     }
