@@ -44,3 +44,19 @@ The workflow refuses to publish an unsigned app. Pre-releases (`v0.2.0-rc1`) are
 
 - **Install** the published APK on a phone and open a document, to be sure the signed build works (the release build is shrunk, which can break things a debug build does not).
 - **Check** `sha256sum -c` against the attached checksum.
+
+## Reproducible builds
+
+Two builds of the same tag give the same APK, apart from the signature ([#42](https://github.com/CommandLineCoding/lipi/issues/42)). The release workflow checks this on every run: a second job rebuilds the app on a fresh runner with no caches and no key, and `android/tools/compare_apks.py` compares the two entry by entry, leaving out `META-INF/` (the signature). A release is not published if they differ.
+
+**What is pinned:** the Gradle wrapper, every library and plugin version (`android/gradle/libs.versions.toml`, no ranges), the NDK, CMake and build-tools versions, compile and target SDK, the ncnn source (a submodule at a fixed commit), JDK 21 and the runner image (`ubuntu-24.04`). The APK carries no dependency metadata block and no build time.
+
+**Where it is built does not matter.** Release native code is compiled without debug info (`-g0`), because with it clang writes the absolute source path of every OpenMP region into the library. Two builds of the same commit in different directories were checked to give byte-identical unsigned APKs.
+
+**To check a release yourself**, from a clean checkout of the tag with the same toolchain:
+
+```
+android/tools/verify_reproducible.sh                                # two clean builds of this checkout, compared
+python3 android/tools/compare_apks.py lipi-vX.Y.Z-android.apk \
+    android/build/reproducible/first.apk                             # the published APK against your build
+```

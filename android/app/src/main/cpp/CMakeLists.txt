@@ -19,6 +19,13 @@ if(LIPI_CCACHE)
   set(CMAKE_CXX_COMPILER_LAUNCHER "${LIPI_CCACHE}")
 endif()
 
+# Leave the checkout path out of the library. With debug info on, clang writes the absolute source path of every OpenMP
+# parallel region into the code (and -ffile-prefix-map does not reach those strings), so the APK would hold the path it
+# was built in, the builder's home directory included, and builds of the same tag in different directories would differ.
+# Release builds therefore compile without debug info; the symbols were stripped from the APK anyway. Debug builds keep
+# theirs. The prefix map covers __FILE__. See docs/RELEASING.md, "Reproducible builds".
+add_compile_options("-ffile-prefix-map=${LIPI_ROOT}=." "$<$<NOT:$<CONFIG:Debug>>:-g0>")
+
 # ncnn, the inference engine of the page detector, is built from source (the git submodule in third_party/ncnn) so that
 # the whole app, native code included, can be rebuilt from this repository. CPU only: no Vulkan.
 set(NCNN_VULKAN OFF CACHE BOOL "" FORCE)

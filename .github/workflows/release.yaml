@@ -85,7 +85,7 @@ jobs:
 
   android:
     name: Build the Android app
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned, not ubuntu-latest, so the build image only changes when we change it
     defaults:
       run:
         working-directory: android
@@ -192,9 +192,54 @@ jobs:
             dist-android/*.sha256
           if-no-files-found: error
 
+  # An independent rebuild: a fresh runner, no caches, no signing key. Its unsigned APK must match the one above, entry
+  # for entry (the signature itself is left out of the comparison). See docs/RELEASING.md.
+  reproduce:
+    name: Rebuild the app and compare
+    needs: [android]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+
+      - name: Install the Android SDK parts the build pins
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      - name: Build the release APK again
+        working-directory: android
+        run: ./gradlew assembleRelease --no-build-cache --console=plain
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: lipi-android
+          path: first
+
+      - name: Compare with the first build
+        run: |
+          python3 android/tools/compare_apks.py first/*.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
+
+      - name: Keep the second APK if they differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lipi-android-rebuild
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+
   publish:
     name: Publish the release
-    needs: [cli, android]
+    needs: [cli, android, reproduce]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
