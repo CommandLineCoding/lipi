@@ -23,7 +23,7 @@ gh secret set LIPI_KEY_PASSWORD -R CommandLineCoding/lipi
 
 ## 2. Before tagging
 
-- **Bump the versions** together: `versionName` and `versionCode` in `android/app/build.gradle.kts` (`versionCode` must go up with every release), and `project(lipi VERSION ...)` in `CMakeLists.txt`. The workflow stops if a tag does not match them.
+- **Bump the versions** together: `versionName` and `versionCode` in `android/app/build.gradle.kts` (`versionCode` must go up with every release), and `project(lipi VERSION ...)` in `CMakeLists.txt` with `LIPI_VERSION_*` in `core/include/lipi/lipi.h`. The workflow stops if a tag does not match them.
 - **Write the changes** under "Changes" in `.github/release-notes.md` (GitHub also appends the list of merged pull requests).
 - **Check main is green** and the release candidate has run on at least two devices.
 
