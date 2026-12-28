@@ -1,21 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder: four scan-frame corners. Replaced by the logomark from the design (issue 39). -->
+<!-- The Lipi logomark (docs/brand/lipi-logomark.svg): four scan-frame corners and a line of text. The paths are the 64-unit
+     artwork unchanged; the group scales it onto the 72 dp an adaptive icon shows, centred in the 108 dp canvas. Also the
+     monochrome layer for themed icons. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M34,46 L34,34 L46,34 M62,34 L74,34 L74,46 M74,62 L74,74 L62,74 M46,74 L34,74 L34,62"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="4" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M42,54 L66,54"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="4" />
+    <group
+        android:scaleX="1.125"
+        android:scaleY="1.125"
+        android:translateX="18"
+        android:translateY="18">
+        <path
+            android:pathData="M18.5,24.5V21.5C18.5,20.7044 18.8161,19.9413 19.3787,19.3787C19.9413,18.8161 20.7044,18.5 21.5,18.5H24.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M39.5,18.5H42.5C43.2956,18.5 44.0587,18.8161 44.6213,19.3787C45.1839,19.9413 45.5,20.7044 45.5,21.5V24.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M45.5,39.5V42.5C45.5,43.2956 45.1839,44.0587 44.6213,44.6213C44.0587,45.1839 43.2956,45.5 42.5,45.5H39.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M24.5,45.5H21.5C20.7044,45.5 19.9413,45.1839 19.3787,44.6213C18.8161,44.0587 18.5,43.2956 18.5,42.5V39.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M24.5,32H39.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
 </vector>
