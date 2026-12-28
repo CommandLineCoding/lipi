@@ -10,6 +10,16 @@ Lipi is a free document scanner for Android. It finds a page in a photo, straigh
 
 [v0.0.1](https://github.com/CommandLineCoding/lipi/releases/tag/v0.0.1) is the core library and a command-line tool for Linux. The Android app is in development for v0.1.0, and text recognition (OCR) for Bengali and Hindi is planned for v0.2.0. See the [milestones](https://github.com/CommandLineCoding/lipi/milestones).
 
+## Checking a download
+
+Release APKs are signed with one key. Its SHA-256 certificate fingerprint is:
+
+```
+77:F0:CC:C5:DF:8E:83:AE:86:D0:C2:74:B0:16:EB:C5:D5:CA:EC:A2:6E:F0:DD:69:AE:16:11:1E:B9:E9:12:0F
+```
+
+`apksigner verify --print-certs lipi-*.apk` (Android SDK build-tools) prints it. Each release also lists a SHA-256 checksum for every file, and rebuilding the APK from the tag gives the same files inside it, apart from the signature ([docs/RELEASING.md](docs/RELEASING.md)).
+
 ## What works today
 
 - Page detection with a small neural network. On held-out real photos the outline overlaps the true page with a median IoU of 0.98. On a Snapdragon 865 a preview frame takes 15 ms with four threads.
