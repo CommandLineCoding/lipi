@@ -31,6 +31,12 @@ jobs:
             echo "::error::Tag ${GITHUB_REF_NAME} does not match version $version in CMakeLists.txt. Bump the version before tagging."
             exit 1
           fi
+          # lipi_version() is built from the header, which must say the same.
+          header=$(for part in MAJOR MINOR PATCH; do sed -n "s/^#define LIPI_VERSION_$part \([0-9]*\)/\1/p" core/include/lipi/lipi.h; done | paste -sd.)
+          if [ "$header" != "$version" ]; then
+            echo "::error::core/include/lipi/lipi.h says $header but CMakeLists.txt says $version. Bump both."
+            exit 1
+          fi
 
       - name: Cache ncnn
         id: ncnn-cache
