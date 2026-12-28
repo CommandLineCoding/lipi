@@ -52,10 +52,12 @@ class LiveDetector(private val detector: PageDetector) : ImageAnalysis.Analyzer,
             val steady = smoother?.update(corners, image.imageInfo.timestamp / 1e9)
             if (frameCount++ % QUALITY_EVERY == 0) {
                 val area = steady?.let { boundingBox(it, width, height) } ?: centre(width, height)
-                _hint.value = hints.update(
-                    FrameQualityMeter.measure(plane.buffer, width, height, plane.rowStride, area[0], area[1], area[2], area[3]),
-                    checkSharpness = steady != null,
-                )
+                val quality = FrameQualityMeter.measure(plane.buffer, width, height, plane.rowStride, area[0], area[1], area[2], area[3])
+                _hint.value = hints.update(quality, checkSharpness = steady != null)
+                // For tuning the thresholds on a phone: adb logcat -s LipiQuality
+                if (BuildConfig.DEBUG && quality != null) {
+                    android.util.Log.d("LipiQuality", "brightness=%.0f sharpness=%.0f page=%b hint=%s".format(quality.brightness, quality.sharpness, steady != null, _hint.value))
+                }
             }
             val turns = image.imageInfo.rotationDegrees / 90
             val quad = steady?.let { PageQuad.fromPixels(it, width, height) }?.rotatedClockwise(turns)
