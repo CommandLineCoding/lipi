@@ -11,7 +11,7 @@ TEST_CASE("status strings are never null") {
 }
 
 TEST_CASE("version string matches the version macros") {
-  CHECK(std::strcmp(lipi_version(), "0.1.0") == 0);
+  CHECK(std::strcmp(lipi_version(), "0.1.1") == 0);
 }
 
 TEST_CASE("image create returns zeroed pixels") {

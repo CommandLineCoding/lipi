@@ -8,7 +8,7 @@ Lipi is a free document scanner for Android. It finds a page in a photo, straigh
 
 ## Status
 
-[v0.1.0](https://github.com/CommandLineCoding/lipi/releases/tag/v0.1.0) is the first release of the Android app (Android 8 or newer, 64-bit), with the command-line tool for Linux. Download the APK from the release page. Text recognition (OCR) for Bengali and Hindi is planned for v0.2.0. See the [milestones](https://github.com/CommandLineCoding/lipi/milestones).
+[v0.1.1](https://github.com/CommandLineCoding/lipi/releases/tag/v0.1.1) is the latest release of the Android app (Android 8 or newer, 64-bit), with the command-line tool for Linux. Download the APK from the release page. Text recognition (OCR) for Bengali and Hindi is planned for v0.2.0. See the [milestones](https://github.com/CommandLineCoding/lipi/milestones).
 
 ## Checking a download
 
