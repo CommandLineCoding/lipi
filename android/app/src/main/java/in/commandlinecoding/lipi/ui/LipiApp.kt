@@ -36,6 +36,8 @@ import `in`.commandlinecoding.lipi.ui.enhance.EnhanceScreen
 import `in`.commandlinecoding.lipi.ui.enhance.EnhanceViewModel
 import `in`.commandlinecoding.lipi.ui.export.ExportScreen
 import `in`.commandlinecoding.lipi.ui.export.ExportViewModel
+import `in`.commandlinecoding.lipi.ui.append.AddPagesScreen
+import `in`.commandlinecoding.lipi.ui.append.AddPagesViewModel
 import `in`.commandlinecoding.lipi.ui.adjust.AdjustScreen
 import `in`.commandlinecoding.lipi.ui.camera.CameraScreen
 import `in`.commandlinecoding.lipi.ui.components.HomeTab
@@ -55,6 +57,7 @@ object Routes {
     const val AdjustPattern = "adjust?page={page}&single={single}"
     const val Enhance = "enhance"
     const val Export = "export"
+    const val AddPages = "add-pages"
 
     /** Adjust corners from the first page that has no confirmed outline, or, with [single], for page [page] only (the crop tool). */
     fun document(id: Long, export: Boolean = false) = "document/$id?export=$export"
@@ -103,7 +106,15 @@ fun LipiApp() {
             ) { entry ->
                 val id = entry.arguments?.getLong("id") ?: 0L
                 val vm: DocumentViewModel = viewModel(key = "document-$id", factory = viewModelFactory { initializer { DocumentViewModel(id, app.documents, app.documentActions) } })
-                DocumentScreen(vm, startWithExport = entry.arguments?.getBoolean("export") ?: false, onBack = { nav.popBackStack() })
+                DocumentScreen(
+                    vm,
+                    startWithExport = entry.arguments?.getBoolean("export") ?: false,
+                    onBack = { nav.popBackStack() },
+                    onAddPage = {
+                        app.session.startAppending(id)
+                        nav.navigate(Routes.Camera) { launchSingleTop = true }
+                    },
+                )
             }
             composable(Routes.Settings) {
                 val theme by app.preferences.theme.collectAsState()
@@ -145,10 +156,24 @@ fun LipiApp() {
                 EnhanceScreen(
                     vm,
                     onBack = { nav.popBackStack() },
-                    onDone = { nav.navigate(Routes.Export) { launchSingleTop = true } },
+                    // A scan started from a saved document goes into it; any other scan is exported as a new document.
+                    onDone = { nav.navigate(if (app.session.target.value != null) Routes.AddPages else Routes.Export) { launchSingleTop = true } },
                     onCrop = { page -> nav.navigate(Routes.adjust(page = page, single = true)) { launchSingleTop = true } },
                     // Back to the camera, which still holds the pages so far; a new photo is added to them.
                     onAddPage = { if (!nav.popBackStack(Routes.Camera, false)) nav.navigate(Routes.Camera) },
+                )
+            }
+            composable(Routes.AddPages) {
+                val vm: AddPagesViewModel = viewModel(factory = viewModelFactory { initializer { AddPagesViewModel(app.session, app.documents, app.contentResolver) } })
+                AddPagesScreen(
+                    vm,
+                    // Back to the document, dropping the scanning screens from the back stack.
+                    onAdded = { id ->
+                        if (!nav.popBackStack(Routes.DocumentPattern, false)) {
+                            nav.navigate(Routes.document(id)) { popUpTo(Routes.Library); launchSingleTop = true }
+                        }
+                    },
+                    onBack = { nav.popBackStack() },
                 )
             }
             composable(Routes.Export) {
@@ -182,7 +207,10 @@ private fun HomeShell(
             scanDescription = stringResource(R.string.scan),
             onLibrary = { nav.navigate(Routes.Library) { popUpTo(Routes.Library) { inclusive = true }; launchSingleTop = true } },
             onSettings = { nav.navigate(Routes.Settings) { launchSingleTop = true } },
-            onScan = { nav.navigate(Routes.Camera) { launchSingleTop = true } },
+            onScan = {
+                (nav.context.applicationContext as LipiApplication).session.startNewScan()
+                nav.navigate(Routes.Camera) { launchSingleTop = true }
+            },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }

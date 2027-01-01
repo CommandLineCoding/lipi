@@ -98,6 +98,10 @@
     <string name="document_share_chooser">Share document</string>
     <string name="document_export_format">Export as</string>
     <string name="document_page_number">Page %1$d</string>
+    <string name="document_add_page">Add page</string>
+    <string name="add_pages_working">Adding page %1$d of %2$d</string>
+    <string name="add_pages_failed">The pages could not be added. The document was not changed.</string>
+    <string name="try_again">Try again</string>
     <string name="document_not_found">This document is no longer available.</string>
     <string name="export_format">Format</string>
     <string name="export_compression">Compression</string>

@@ -40,6 +40,20 @@ interface DocumentDao {
     @Query("DELETE FROM documents WHERE id = :documentId")
     suspend fun deleteDocument(documentId: Long)
 
+    @Query("SELECT COALESCE(MAX(position), -1) FROM pages WHERE documentId = :documentId")
+    suspend fun lastPosition(documentId: Long): Int
+
+    @Query("UPDATE documents SET pageCount = (SELECT COUNT(*) FROM pages WHERE documentId = :documentId) WHERE id = :documentId")
+    suspend fun refreshPageCount(documentId: Long)
+
+    /** Adds pages after the last page of a document. */
+    @Transaction
+    suspend fun appendPages(documentId: Long, imagePaths: List<String>) {
+        val start = lastPosition(documentId) + 1
+        insertPages(imagePaths.mapIndexed { i, path -> PageEntity(documentId = documentId, position = start + i, imagePath = path) })
+        refreshPageCount(documentId)
+    }
+
     @Transaction
     suspend fun insertWithPages(document: DocumentEntity, imagePaths: List<String>): Long {
         val id = insertDocument(document.copy(pageCount = imagePaths.size))

@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -63,7 +64,7 @@ import `in`.commandlinecoding.lipi.ui.theme.LocalLipiColors
 
 /** A document of the library: its pages, and the actions share, export again, rename and delete (frame 11 of the design). */
 @Composable
-fun DocumentScreen(viewModel: DocumentViewModel, startWithExport: Boolean, onBack: () -> Unit) {
+fun DocumentScreen(viewModel: DocumentViewModel, startWithExport: Boolean, onBack: () -> Unit, onAddPage: () -> Unit) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf(false) }
@@ -125,6 +126,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, startWithExport: Boolean, onBac
             verticalArrangement = Arrangement.spacedBy(LipiDimens.Gap),
         ) {
             itemsIndexed(state.pages, key = { _, path -> path }) { index, path -> PageCard(path, index + 1) }
+            if (state.loaded && !state.gone) item(key = "add-page") { AddPageTile(enabled = !state.busy, onClick = onAddPage) }
         }
         Box(
             modifier = Modifier
@@ -216,5 +218,37 @@ private fun PageCard(path: String, number: Int) {
     ) {
         if (image != null) Image(bitmap = image, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(6.dp))
         PagePill(number.toString(), modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
+    }
+}
+
+/** The last tile of the page grid: scans more pages into this document (frame 11 of the design). */
+@Composable
+private fun AddPageTile(enabled: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    val primary = MaterialTheme.colorScheme.primary
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(168f / 224f)
+            .clip(shape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .drawBehind {
+                val stroke = 1.5.dp.toPx()
+                drawRoundRect(
+                    color = primary,
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = stroke,
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
+                    ),
+                )
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+    ) {
+        LipiIcon(R.drawable.ic_plus, primary, size = 24.dp)
+        Text(stringResource(R.string.document_add_page), style = MaterialTheme.typography.labelLarge, color = primary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

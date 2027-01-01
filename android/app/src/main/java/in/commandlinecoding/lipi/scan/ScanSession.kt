@@ -23,6 +23,25 @@ class ScanSession(private val dir: File) {
 
     private val edits = ConcurrentHashMap<File, PageEdit>()
 
+    private val _target = MutableStateFlow<Long?>(null)
+
+    /** The saved document the pages will be added to, or null for a new document. */
+    val target: StateFlow<Long?> = _target.asStateFlow()
+
+    /** Starts a scan whose pages are added to the saved document [documentId] instead of becoming a new one. */
+    fun startAppending(documentId: Long) {
+        clear()
+        _target.value = documentId
+    }
+
+    /**
+     * Called before a scan for a new document. Pages left from an unfinished scan for a new document stay, but a scan that
+     * was meant for a saved document is dropped, so its pages never end up somewhere the user did not choose.
+     */
+    fun startNewScan() {
+        if (_target.value != null) clear()
+    }
+
     /** The filter, sliders and turns the user chose for [file]; the defaults until they change something. */
     fun editOf(file: File): PageEdit = edits[file] ?: PageEdit()
 
@@ -80,6 +99,7 @@ class ScanSession(private val dir: File) {
         _pages.value = emptyList()
         quads.clear()
         edits.clear()
+        _target.value = null
         dir.listFiles()?.forEach { it.delete() }
     }
 }

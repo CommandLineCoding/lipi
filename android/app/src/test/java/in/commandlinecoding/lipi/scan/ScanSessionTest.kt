@@ -78,4 +78,41 @@ class ScanSessionTest {
         session.setQuad(files[2], PageQuad.inset())
         assertEquals(0, session.firstUnconfirmedIndex()) // everything confirmed: start from the first page
     }
+
+    @Test fun aNewScanHasNoTarget() = assertEquals(null, ScanSession(tmp.newFolder("s")).target.value)
+
+    @Test fun appendingDropsEarlierPagesAndRemembersTheDocument() {
+        val session = ScanSession(tmp.newFolder("s"))
+        val old = session.newRawFile().also { it.writeText("x") }
+        session.add(old)
+        session.startAppending(42)
+        assertEquals(42L, session.target.value)
+        assertTrue(session.pages.value.isEmpty())
+        assertFalse(old.exists())
+    }
+
+    @Test fun clearForgetsTheTarget() {
+        val session = ScanSession(tmp.newFolder("s"))
+        session.startAppending(7)
+        session.clear()
+        assertEquals(null, session.target.value)
+    }
+
+    @Test fun aNewScanDropsAnUnfinishedScanForASavedDocument() {
+        val session = ScanSession(tmp.newFolder("s"))
+        session.startAppending(7)
+        val page = session.newRawFile().also { it.writeText("x") }
+        session.add(page)
+        session.startNewScan()
+        assertEquals(null, session.target.value)
+        assertTrue(session.pages.value.isEmpty())
+    }
+
+    @Test fun aNewScanKeepsAnUnfinishedScanForANewDocument() {
+        val session = ScanSession(tmp.newFolder("s"))
+        val page = session.newRawFile().also { it.writeText("x") }
+        session.add(page)
+        session.startNewScan()
+        assertEquals(listOf(page), session.pages.value)
+    }
 }
