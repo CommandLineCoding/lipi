@@ -28,6 +28,16 @@ class DocumentRepository(context: Context, private val dao: DocumentDao) {
         dao.insertWithPages(DocumentEntity(title = title, createdAt = createdAt, pageCount = pageFiles.size), pageFiles.map { it.absolutePath })
     }
 
+    /**
+     * Adds pages (JPEG files already written under [pageFiles]) after the last page of a saved document. Returns false,
+     * and leaves the document as it was, if the document no longer exists.
+     */
+    suspend fun appendPages(documentId: Long, pageFiles: List<File>): Boolean = withContext(Dispatchers.IO) {
+        if (dao.document(documentId) == null) return@withContext false
+        dao.appendPages(documentId, pageFiles.map { it.absolutePath })
+        true
+    }
+
     /** Where a new document's page images should be written. */
     fun newPageFile(documentToken: String, index: Int): File {
         val dir = File(root, documentToken).apply { mkdirs() }
