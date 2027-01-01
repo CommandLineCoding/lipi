@@ -28,7 +28,7 @@ extern "C" {
 
 #define LIPI_VERSION_MAJOR 0
 #define LIPI_VERSION_MINOR 1
-#define LIPI_VERSION_PATCH 0
+#define LIPI_VERSION_PATCH 1
 
 typedef enum lipi_status {
   LIPI_OK = 0,

@@ -1,5 +1,6 @@
 # F-Droid build recipe for fdroiddata/metadata/in.commandlinecoding.lipi.yml (#44). Checked locally with fdroidserver
 # 2.4: `fdroid lint`, `fdroid rewritemeta` (no changes) and `fdroid scanner` (no problems) against the v0.1.0 tag.
+# fdroiddata takes the full commit hash of the tag in place of the tag name.
 # Store text, icon and screenshots come from fastlane/metadata/android in the repository.
 #
 # Notes for the merge request:
@@ -25,9 +26,9 @@ Binaries:
   https://github.com/CommandLineCoding/lipi/releases/download/v%v/lipi-v%v-android.apk
 
 Builds:
-  - versionName: 0.1.0
-    versionCode: 1
-    commit: fa5984d0bc688a1fc9d3470804303f998c90bf89
+  - versionName: 0.1.1
+    versionCode: 2
+    commit: v0.1.1
     subdir: android/app
     submodules: true
     gradle:
@@ -44,5 +45,5 @@ AllowedAPKSigningKeys: 77f0ccc5df8e83ae86d0c274b016ebc5d5caeca26ef0dd69ae16111eb
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 0.1.0
-CurrentVersionCode: 1
+CurrentVersion: 0.1.1
+CurrentVersionCode: 2
