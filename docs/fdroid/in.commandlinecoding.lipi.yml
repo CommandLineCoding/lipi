@@ -11,8 +11,11 @@ Categories:
   - Graphics
   - Writing
 License: MIT
+AuthorName: CommandLineCoding
+WebSite: https://lipi.commandlinecoding.in
 SourceCode: https://github.com/CommandLineCoding/lipi
 IssueTracker: https://github.com/CommandLineCoding/lipi/issues
+Changelog: https://github.com/CommandLineCoding/lipi/releases
 
 AutoName: Lipi
 
@@ -24,7 +27,7 @@ Binaries:
 Builds:
   - versionName: 0.1.0
     versionCode: 1
-    commit: v0.1.0
+    commit: fa5984d0bc688a1fc9d3470804303f998c90bf89
     subdir: android/app
     submodules: true
     gradle:
@@ -40,6 +43,6 @@ Builds:
 AllowedAPKSigningKeys: 77f0ccc5df8e83ae86d0c274b016ebc5d5caeca26ef0dd69ae16111eb9e9120f
 
 AutoUpdateMode: Version
-UpdateCheckMode: Tags
+UpdateCheckMode: Tags ^v[0-9.]+$
 CurrentVersion: 0.1.0
 CurrentVersionCode: 1
