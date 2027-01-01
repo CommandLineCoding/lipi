@@ -4,6 +4,7 @@ Everything happens on your phone. There is no account, no ads, no trackers, and 
 
 What it does:
 - Live page outline from the camera, found by a small on-device model
+- Auto-capture when the page is held steady, and hints when the picture is too dark or blurry
 - Adjust the corners by hand, with a magnifier, or let Lipi place them
 - Filters (Original, Auto, B&W, Gray, Color), brightness and contrast, rotate and crop
 - Several pages in one document
@@ -11,6 +12,6 @@ What it does:
 - A library of your scans: open, rename, export again and delete
 - Light and dark themes
 
-Planned: text recognition for Bengali, Hindi and English, searchable PDFs, and auto-capture.
+Planned: text recognition for Bengali, Hindi and English, and searchable PDFs.
 
 Lipi is free software under the MIT licence. The source code, models and training scripts are all public.
