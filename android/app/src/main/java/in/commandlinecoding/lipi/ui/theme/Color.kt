@@ -2,8 +2,8 @@ package `in`.commandlinecoding.lipi.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Light palette: values read from the Figma file "FOSS Document Scanner - App Design" (frame 01 Library and the
-// other five screens). The design has no dark theme, so the dark palette below is derived from it; see docs/DESIGN.md.
+// The variable collection "Lipi tokens" in the Figma file "FOSS Document Scanner - App Design", Light and Dark modes.
+// docs/DESIGN.md maps each value to its Figma variable and Material 3 role.
 
 object LightPalette {
     val Background = Color(0xFFF5F6FA)
